@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Школьный Дневник</title>
+<style>
+:root{--bg:#090d16;--bg2:#1e1b4b;--card:rgba(30,41,59,0.75);--text:#f8fafc;--muted:#94a3b8;--accent:#6366f1;--accent2:#ec4899;--rad:18px;--op:0.75;--font:sans-serif;--green:#10b981;--red:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0;font-family:var(--font);-webkit-tap-highlight-color:transparent;user-select:none}
+body{background:radial-gradient(circle at top right,var(--bg2),var(--bg) 60%);color:var(--text);padding:16px;max-width:500px;margin:0 auto;padding-bottom:90px;min-height:100vh;transition:.3s}
+body.grid-bg{background-color:var(--bg);background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:22px 22px}
+body.dots-bg{background-color:var(--bg);background-image:radial-gradient(rgba(255,255,255,.12) 1.5px,transparent 1.5px);background-size:18px 18px}
+body.flat-bg{background:var(--bg)}
+@keyframes grad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes pulse{0%,100%{box-shadow:0 10px 30px rgba(99,102,241,.35);transform:scale(1)}50%{box-shadow:0 18px 45px rgba(236,72,153,.6);transform:scale(1.015)}}
+@keyframes breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bounceIn{0%{opacity:0;transform:scale(.85)}60%{opacity:1;transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes zoomIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+@keyframes slideSide{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:translateX(0)}}
+.head-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:0 4px}
+.app-name{font-size:18px;font-weight:800;letter-spacing:.3px}
+.mode-pill{font-size:11px;font-weight:800;padding:5px 12px;border-radius:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:var(--accent2)}
+.timer{background:linear-gradient(-45deg,var(--accent),var(--bg2),var(--accent2),var(--accent));background-size:300% 300%;border-radius:calc(var(--rad) + 6px);padding:22px;text-align:center;margin-bottom:16px;box-shadow:0 15px 35px -5px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.15);transition:.3s}
+.timer.t-grad{animation:grad 7s ease infinite}
+.timer.t-pulse{animation:pulse 3s ease-in-out infinite}
+.timer.t-breathe{animation:breathe 4s ease-in-out infinite}
+.t-st{font-size:11px;text-transform:uppercase;letter-spacing:1.8px;margin-bottom:6px;font-weight:800;background:rgba(0,0,0,.25);display:inline-block;padding:4px 12px;border-radius:20px}
+.t-cl{font-size:44px;font-weight:900;margin:4px 0;font-variant-numeric:tabular-nums;text-shadow:0 4px 15px rgba(0,0,0,.3)}
+.t-sb{font-size:14px;font-weight:600}
+.pbar{height:6px;background:rgba(255,255,255,.22);border-radius:10px;margin-top:14px;overflow:hidden}
+.pfill{height:100%;background:#fff;width:0%;border-radius:10px;transition:width .5s linear}
+.tabs,.sub-tabs{display:flex;gap:6px;margin-bottom:14px;background:rgba(30,41,59,var(--op));backdrop-filter:blur(12px);padding:5px;border-radius:var(--rad);border:1px solid rgba(255,255,255,.08)}
+.tab,.stab{flex:1;padding:10px 4px;text-align:center;border-radius:calc(var(--rad) - 4px);font-weight:700;font-size:12px;color:var(--muted);transition:.25s}
+.tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 15px rgba(0,0,0,.3)}
+.stab.active{background:rgba(255,255,255,.14);color:#fff;border:1px solid var(--accent)}
+.days{display:flex;gap:6px;margin-bottom:12px}
+.day{flex:1;padding:10px 0;background:rgba(30,41,59,var(--op));border:1px solid rgba(255,255,255,.06);color:var(--muted);border-radius:calc(var(--rad) - 4px);font-weight:800;transition:.2s;position:relative}
+.day.active{background:var(--text);color:var(--bg);transform:translateY(-2px)}
+.dot{width:5px;height:5px;background:var(--accent2);border-radius:50%;position:absolute;bottom:4px;left:50%;transform:translateX(-50%)}
+.card{background:rgba(30,41,59,var(--op));backdrop-filter:blur(10px);border-radius:var(--rad);padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(255,255,255,.08);transition:transform .15s}
+.anim-up .card{animation:slideUp .28s ease backwards}
+.anim-bounce .card{animation:bounceIn .35s ease backwards}
+.anim-zoom .card{animation:zoomIn .25s ease backwards}
+.anim-side .card{animation:slideSide .28s ease backwards}
+.card.empty{opacity:.55;border:1px dashed rgba(255,255,255,.15)}
+.card.dragging{transform:scale(1.04);border-color:var(--accent);z-index:20;background:#1e293b}
+.card.over{border:2px dashed var(--accent2)}
+.left{display:flex;align-items:center;gap:12px;flex:1}
+.badge{width:34px;height:34px;border-radius:calc(var(--rad) - 6px);background:rgba(255,255,255,.1);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+.num{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.title{font-size:16px;font-weight:700}
+.drag-ico{color:var(--muted);font-size:20px;padding:6px 12px;opacity:.7;touch-action:none}
+.form{display:flex;flex-direction:column;gap:12px;background:rgba(30,41,59,var(--op));padding:16px;border-radius:var(--rad);margin-bottom:16px;border:1px solid rgba(255,255,255,.08)}
+.row{display:flex;gap:8px;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}
+input[type="text"],input[type="time"],select{width:100%;padding:12px;border-radius:calc(var(--rad) - 4px);border:1px solid rgba(255,255,255,.12);background:rgba(9,13,22,.85);color:#fff;font-size:14px;outline:0}
+input[type="color"]{width:46px;height:36px;border:0;border-radius:10px;background:none}
+input[type="range"]{width:100%;accent-color:var(--accent)}
+.btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0;padding:14px;border-radius:var(--rad);font-weight:800;font-size:14px;width:100%}
+.btn-out{background:0;border:1px solid rgba(255,255,255,.12);color:var(--muted);padding:11px;border-radius:var(--rad);font-size:13px;width:100%;margin-top:8px}
+.del{background:rgba(239,68,68,.15);color:var(--red);border:0;padding:8px 11px;border-radius:10px;font-weight:700}
+.hw{display:flex;align-items:center;gap:12px;width:100%}
+.chk{width:22px;height:22px;accent-color:var(--green)}
+.hw-t{flex:1}
+.hw-t.done{opacity:.45;text-decoration:line-through}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.th-card{padding:12px;border-radius:14px;border:2px solid rgba(255,255,255,.08);background:rgba(15,23,42,.6);display:flex;align-items:center;gap:10px;font-weight:700;font-size:12px}
+.th-card.active{border-color:#fff}
+.th-dot{width:22px;height:22px;border-radius:50%}
+.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:30}
+.mbox{background:#161e31;padding:20px;border-radius:24px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px;border:1px solid rgba(255,255,255,.12)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:#fff;color:#0f172a;padding:12px 20px;border-radius:30px;font-weight:800;font-size:13px;transition:.3s;z-index:50;opacity:0}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+</style>
+</head>
+<body class="anim-up">
+<div class="head-bar"><div class="app-name" id="app-title">Мой Дневник</div><div class="mode-pill" id="active-badge">🏫 ШКОЛА</div></div>
+<div class="timer t-grad" id="t-box"><div class="t-st" id="st">Загрузка...</div><div class="t-cl" id="cl">00:00:00</div><div class="t-sb" id="sb">Проверяем расписание</div><div class="pbar"><div class="pfill" id="pf"></div></div></div>
+<div class="tabs"><div class="tab active" id="t-schedule" onclick="tab('schedule')">📚 Уроки</div><div class="tab" id="t-homework" onclick="tab('homework')">📝 Домашка</div><div class="tab" id="t-bells" onclick="tab('bells')">🔔 Звонки</div><div class="tab" id="t-theme" onclick="tab('theme')">🎨 Кастом</div></div>
+<div id="s-schedule">
+<div class="days" id="days"></div>
+<p style="font-size:11px;color:var(--muted);text-align:center;margin-bottom:10px">Тяни за ☰ справа, чтобы поменять уроки местами</p>
+<div id="slots"></div>
+<button class="btn-out" onclick="clrDay()">Очистить день</button>
+</div>
+<div id="s-homework" class="hidden"><div class="days" id="hdays"></div><div id="hw"></div><button class="btn" style="margin-top:10px" onclick="opnHw()">+ Добавить ДЗ</button></div>
+<div id="s-bells" class="hidden">
+<div class="sub-tabs"><div class="stab active" id="bm-school" onclick="setBellMode('school')">🏫 Школа</div><div class="stab" id="bm-dist" onclick="setBellMode('dist')">💻 Дистант</div></div>
+<div class="form"><div id="bells"></div><button class="btn" id="save-bells-btn" onclick="saveAndActivateBells()">✅ Сохранить и включить «Школа»</button></div>
+</div>
+<div id="s-theme" class="hidden">
+<div class="form"><p style="font-size:13px;color:var(--muted);font-weight:700">Готовые темы:</p><div class="themes" id="th-list"></div></div>
+<div class="form">
+<p style="font-size:13px;color:var(--muted);font-weight:700">Анимации и шрифт:</p>
+<div class="between"><span>Анимация карточек</span><select id="c-canim" style="width:165px" onchange="customCol()"><option value="anim-up">Вылет снизу</option><option value="anim-bounce">Пружина (Bounce)</option><option value="anim-zoom">Плавный зум</option><option value="anim-side">Выезд сбоку</option><option value="anim-none">Без анимации</option></select></div>
+<div class="between"><span>Анимация таймера</span><select id="c-tanim" style="width:165px" onchange="customCol()"><option value="t-grad">Перелив цвета</option><option value="t-pulse">Неон пульс</option><option value="t-breathe">Живое дыхание</option><option value="t-none">Статичный</option></select></div>
+<div class="between"><span>Шрифт интерфейса</span><select id="c-font" style="width:165px" onchange="customCol()"><option value="sans-serif">Стандартный</option><option value="monospace">Кибер / Моно</option><option value="serif">Классика (Serif)</option><option value="cursive">Рукописный</option></select></div>
+</div>
+<div class="form">
+<p style="font-size:13px;color:var(--muted);font-weight:700">Цвета и форма:</p>
+<input type="text" id="c-title" placeholder="Название в шапке" oninput="customCol()">
+<div class="between"><span>Главный цвет</span><input type="color" id="c-ac" onchange="customCol()"></div>
+<div class="between"><span>Второй акцент</span><input type="color" id="c-ac2" onchange="customCol()"></div>
+<div class="between"><span>Цвет фона</span><input type="color" id="c-bg" onchange="customCol()"></div>
+<div class="between"><span>Цвет текста</span><input type="color" id="c-txt" onchange="customCol()"></div>
+<div class="between"><span>Скругление углов</span><span id="rad-val">18px</span></div>
+<input type="range" id="c-rad" min="2" max="28" value="18" oninput="customCol()">
+<div class="between"><span>Прозрачность карточек</span><span id="op-val">75%</span></div>
+<input type="range" id="c-op" min="20" max="100" value="75" oninput="customCol()">
+<div class="between"><span>Стиль фона</span><select id="c-bgst" style="width:165px" onchange="customCol()"><option value="grad">Градиент</option><option value="grid">Сетка</option><option value="dots">Точки</option><option value="flat">Однотонный</option></select></div>
+</div>
+</div>
+<div class="modal hidden" id="mod" onclick="if(event.target===this)cls('mod')"><div class="mbox"><h3 id="m-tit">Урок</h3><select id="m-sel" onchange="sync('m')"></select><input type="text" id="m-sub" placeholder="Или впиши предмет"><input type="text" id="m-rm" placeholder="Кабинет / Ссылка"><div class="row"><button class="btn" onclick="saveSlot()">Сохранить</button><button class="btn" style="background:#334155" onclick="cls('mod')">Отмена</button></div></div></div>
+<div class="modal hidden" id="hmod" onclick="if(event.target===this)cls('hmod')"><div class="mbox"><h3>Новое задание</h3><select id="h-day" onchange="fillHwSubj()"></select><select id="h-sel" onchange="sync('h')"></select><input type="text" id="h-sub" placeholder="Или впиши предмет"><input type="text" id="h-tsk" placeholder="Что задали?"><div class="row"><button class="btn" onclick="addHw()">Добавить</button><button class="btn" style="background:#334155" onclick="cls('hmod')">Отмена</button></div></div></div>
+<div class="toast" id="toast">Сохранено!</div>
+<script>
+const D=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const DF=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+const S=['Классный час','Алгебра','Геометрия','ВиС','Русский язык','Литература','Английский язык','История','Обществознание','Физика','Химия','Биология','География','Информатика','ПрТехн','Труд','Музыка','Физкультура','ОБЗР'];
+const TH=[
+{id:'neo',n:'Неон Индиго',bg:'#090d16',bg2:'#1e1b4b',ac:'#6366f1',ac2:'#ec4899',tx:'#f8fafc'},
+{id:'sea',n:'Океан',bg:'#06111c',bg2:'#0c4a6e',ac:'#0ea5e9',ac2:'#2dd4bf',tx:'#f8fafc'},
+{id:'em',n:'Изумруд',bg:'#06140e',bg2:'#064e3b',ac:'#10b981',ac2:'#a3e635',tx:'#f8fafc'},
+{id:'sun',n:'Закат',bg:'#14090c',bg2:'#4c0519',ac:'#f43f5e',ac2:'#fb923c',tx:'#f8fafc'},
+{id:'cyb',n:'Киберпанк',bg:'#110917',bg2:'#3b0764',ac:'#d946ef',ac2:'#22d3ee',tx:'#f8fafc'},
+{id:'min',n:'Минимал',bg:'#09090b',bg2:'#27272a',ac:'#a1a1aa',ac2:'#f4f4f5',tx:'#f8fafc'}
+];
+let cur=new Date().getDay()||1,hcur=cur,idx=0,dragFrom=null,dragTo=null;
+const dB=[{s:'08:00',e:'08:45'},{s:'09:05',e:'09:50'},{s:'10:10',e:'10:55'},{s:'11:15',e:'12:00'},{s:'12:20',e:'13:05'},{s:'13:25',e:'14:10'},{s:'14:25',e:'15:10'},{s:'15:20',e:'16:05'}];
+const dBD=[{s:'09:00',e:'09:30'},{s:'09:45',e:'10:15'},{s:'10:30',e:'11:00'},{s:'11:15',e:'11:45'},{s:'12:00',e:'12:30'},{s:'12:45',e:'13:15'},{s:'13:30',e:'14:00'},{s:'14:15',e:'14:45'}];
+const dD={
+1:{0:{n:'Классный час',r:''},1:{n:'Алгебра',r:''},2:{n:'Английский язык',r:''},3:{n:'География',r:''},4:{n:'Русский язык',r:''},5:{n:'Химия',r:''},6:{n:'ПрТехн',r:''}},
+2:{0:{n:'Английский язык',r:''},1:{n:'Биология',r:''},2:{n:'Физика',r:''},3:{n:'Информатика',r:''},4:{n:'Геометрия',r:''},5:{n:'Физкультура',r:''}},
+3:{0:{n:'Русский язык',r:''},1:{n:'Химия',r:''},2:{n:'ОБЗР',r:''},3:{n:'Физкультура',r:''},4:{n:'Алгебра',r:''}},
+4:{0:{n:'Биология',r:''},1:{n:'Труд',r:''},2:{n:'Литература',r:''},3:{n:'Английский язык',r:''},4:{n:'Геометрия',r:''},5:{n:'Физика',r:''}},
+5:{0:{n:'ВиС',r:''},1:{n:'Биология',r:''},2:{n:'География',r:''},3:{n:'Алгебра',r:''},4:{n:'Русский язык',r:''},5:{n:'Музыка',r:''},6:{n:'Литература',r:''}},6:{}
+};
+let db=JSON.parse(localStorage.getItem('sf_beta1')||'null')||{mode:'school',b:{school:dB,dist:dBD},d:dD,h:{1:[],2:[],3:[],4:[],5:[],6:[]},cfg:{th:'neo',ac:'#6366f1',ac2:'#ec4899',bg:'#090d16',bg2:'#1e1b4b',tx:'#f8fafc',rad:18,op:75,bgst:'grad',canim:'anim-up',tanim:'t-grad',font:'sans-serif',title:'Мой Дневник'}};
+let bellMode=db.mode;
+const sv=()=>localStorage.setItem('sf_beta1',JSON.stringify(db)),$=id=>document.getElementById(id);
+function msg(t){const el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000)}
+function applyCfg(){
+const c=db.cfg,r=document.documentElement.style;
+r.setProperty('--bg',c.bg);r.setProperty('--bg2',c.bg2);r.setProperty('--accent',c.ac);r.setProperty('--accent2',c.ac2);r.setProperty('--text',c.tx||'#f8fafc');r.setProperty('--rad',c.rad+'px');r.setProperty('--op',(c.op||75)/100);r.setProperty('--font',c.font||'sans-serif');
+const bgCls=c.bgst==='grid'?'grid-bg':(c.bgst==='dots'?'dots-bg':(c.bgst==='flat'?'flat-bg':''));
+document.body.className=(c.canim||'anim-up')+' '+bgCls;
+$('t-box').className='timer '+(c.tanim||'t-grad');
+$('app-title').textContent=c.title||'Мой Дневник';
+$('c-title').value=c.title||'';$('c-ac').value=c.ac;$('c-ac2').value=c.ac2;$('c-bg').value=c.bg;$('c-txt').value=c.tx||'#f8fafc';$('c-rad').value=c.rad;$('rad-val').textContent=c.rad+'px';$('c-op').value=c.op||75;$('op-val').textContent=(c.op||75)+'%';$('c-bgst').value=c.bgst;$('c-canim').value=c.canim||'anim-up';$('c-tanim').value=c.tanim||'t-grad';$('c-font').value=c.font||'sans-serif';
+$('th-list').innerHTML=TH.map(t=>`<div class="th-card ${c.th===t.id?'active':''}" onclick="setPreset('${t.id}')"><div class="th-dot" style="background:linear-gradient(135deg,${t.ac},${t.ac2})"></div><span>${t.n}</span></div>`).join('');
+}
+function setPreset(id){const t=TH.find(x=>x.id===id);if(!t)return;db.cfg.th=id;db.cfg.ac=t.ac;db.cfg.ac2=t.ac2;db.cfg.bg=t.bg;db.cfg.bg2=t.bg2;db.cfg.tx=t.tx;sv();applyCfg()}
+function customCol(){db.cfg.th='custom';db.cfg.title=$('c-title').value;db.cfg.ac=$('c-ac').value;db.cfg.ac2=$('c-ac2').value;db.cfg.bg=$('c-bg').value;db.cfg.bg2=$('c-ac').value+'44';db.cfg.tx=$('c-txt').value;db.cfg.rad=Number($('c-rad').value);db.cfg.op=Number($('c-op').value);db.cfg.bgst=$('c-bgst').value;db.cfg.canim=$('c-canim').value;db.cfg.tanim=$('c-tanim').value;db.cfg.font=$('c-font').value;sv();applyCfg()}
+function setBellMode(m){bellMode=m;$('bm-school').classList.toggle('active',m==='school');$('bm-dist').classList.toggle('active',m==='dist');$('save-bells-btn').textContent=`✅ Сохранить и включить «${m==='school'?'Школа':'Дистант'}»`;rBells()}
+function saveAndActivateBells(){db.b[bellMode]=db.b[bellMode].map((x,i)=>({s:$('bs'+i).value||x.s,e:$('be'+i).value||x.e}));db.mode=bellMode;sv();updateModeUI();rSlots();tick();msg(db.mode==='school'?'Включены звонки: Школа':'Включены звонки: Дистант')}
+function updateModeUI(){$('active-badge').textContent=db.mode==='school'?'🏫 ШКОЛА':'💻 ДИСТАНТ'}
+function init(){
+applyCfg();updateModeUI();
+$('m-sel').innerHTML='<option value="">— Выбрать предмет —</option>'+S.map(x=>`<option value="${x}">${x}</option>`).join('');
+$('h-day').innerHTML=[1,2,3,4,5,6].map(i=>`<option value="${i}">${DF[i]}</option>`).join('');
+rDays();rSlots();rHDays();rHw();tick();setInterval(tick,1000);
+}
+const sync=p=>{if($(p+'-sel').value)$(p+'-sub').value=$(p+'-sel').value};
+function tab(x){['schedule','homework','bells','theme'].forEach(t=>{$('t-'+t).classList.toggle('active',t===x);$('s-'+t).classList.toggle('hidden',t!==x)});if(x==='bells')setBellMode(db.mode);if(x==='homework'){rHDays();rHw()}}
+function rDays(){$('days').innerHTML=[1,2,3,4,5,6].map(i=>`<button class="day ${cur===i?'active':''}" onclick="cur=${i};rDays();rSlots()">${D[i]}</button>`).join('')}
+function rHDays(){$('hdays').innerHTML=[1,2,3,4,5,6].map(i=>`<button class="day ${hcur===i?'active':''}" onclick="hcur=${i};rHDays();rHw()">${D[i]}${(db.h[i]&&db.h[i].some(x=>!x.d))?'<span class="dot"></span>':''}</button>`).join('')}
+function rSlots(){
+const dd=db.d[cur]||{},bb=db.b[db.mode]||dB;
+$('slots').innerHTML=bb.map((x,i)=>{
+const it=dd[i];
+if(!it)return`<div class="card empty" data-idx="${i}" onclick="opn(${i})"><div class="left"><div class="badge">${i+1}</div><div><div class="num">${x.s} — ${x.e}</div><div class="title" style="color:var(--muted)">+ Выбрать предмет</div></div></div></div>`;
+return`<div class="card" data-idx="${i}" onclick="if(dragFrom===null)opn(${i})"><div class="left"><div class="badge">${i+1}</div><div><div class="num">${x.s} — ${x.e}</div><div class="title">${it.n}${it.r?` <span style="color:var(--accent2);font-size:12px">(${it.r})</span>`:''}</div></div></div><span class="drag-ico">☰</span><button class="del" onclick="event.stopPropagation();clr(${i})">✕</button></div>`;
+}).join('');
+bindDrag();
+}
+function bindDrag(){
+document.querySelectorAll('#slots .drag-ico').forEach(ico=>{
+const el=ico.closest('.card'),i=Number(el.dataset.idx);
+ico.addEventListener('touchstart',e=>{
+e.stopPropagation();dragFrom=i;dragTo=i;el.classList.add('dragging');
+if(navigator.vibrate)navigator.vibrate(35);
+},{passive:true});
+ico.addEventListener('touchmove',e=>{
+if(dragFrom===null)return;e.preventDefault();
+const t=e.touches.item(0),over=document.elementFromPoint(t.clientX,t.clientY)?.closest('.card');
+document.querySelectorAll('#slots .card').forEach(c=>c.classList.remove('over'));
+if(over&&over.dataset.idx!==undefined){dragTo=Number(over.dataset.idx);if(dragTo!==dragFrom)over.classList.add('over')}
+},{passive:false});
+const end=()=>{
+if(dragFrom!==null&&dragTo!==null&&dragFrom!==dragTo){
+if(!db.d[cur])db.d[cur]={};const day=db.d[cur],tmp=day[dragFrom];
+if(day[dragTo])day[dragFrom]=day[dragTo];else delete day[dragFrom];
+if(tmp)day[dragTo]=tmp;else delete day[dragTo];sv();tick();
+}
+dragFrom=null;dragTo=null;rSlots();
+};
+ico.addEventListener('touchend',end);ico.addEventListener('touchcancel',end);
+});
+}
+function opn(i){idx=i;const it=(db.d[cur]||{})[i],bb=db.b[db.mode]||dB;$('m-tit').textContent=`${i+1} урок (${bb[i].s})`;$('m-sel').value='';$('m-sub').value=it?it.n:'';$('m-rm').value=it?it.r:'';$('mod').classList.remove('hidden')}
+const cls=id=>$(id).classList.add('hidden');
+function saveSlot(){const n=$('m-sub').value.trim(),r=$('m-rm').value.trim();if(!db.d[cur])db.d[cur]={};if(n)db.d[cur][idx]={n,r};else delete db.d[cur][idx];sv();cls('mod');rSlots();tick()}
+const clr=i=>{if(db.d[cur])delete db.d[cur][i];sv();rSlots();tick()};
+const clrDay=()=>{db.d[cur]={};sv();rSlots();tick()};
+function rBells(){const bb=db.b[bellMode]||dB;$('bells').innerHTML=bb.map((x,i)=>`<div class="row" style="margin-bottom:8px"><span style="width:65px;font-size:13px;color:var(--muted)">${i+1} ур.</span><input type="time" id="bs${i}" value="${x.s}"><input type="time" id="be${i}" value="${x.e}"></div>`).join('')}
+function fillHwSubj(){
+const d=Number($('h-day').value),dd=db.d[d]||{},dayS=Array.from(new Set(Object.values(dd).map(x=>x.n)));
+let o='<option value="">— Выбрать предмет —</option>';
+if(dayS.length)o+='<optgroup label="По расписанию в этот день">'+dayS.map(x=>`<option value="${x}">${x}</option>`).join('')+'</optgroup>';
+o+='<optgroup label="Все предметы">'+S.map(x=>`<option value="${x}">${x}</option>`).join('')+'</optgroup>';
+$('h-sel').innerHTML=o;
+}
+function opnHw(){$('h-day').value=hcur;fillHwSubj();$('h-sub').value='';$('h-tsk').value='';$('hmod').classList.remove('hidden')}
+function rHw(){
+const list=db.h[hcur]||new Array();
+$('hw').innerHTML=list.length?list.map(x=>`<div class="card"><div class="hw"><input type="checkbox" class="chk" ${x.d?'checked':''} onchange="tog(${x.id})"><div class="hw-t ${x.d?'done':''}"><div class="num" style="color:var(--accent)">${x.s}</div><div class="title" style="font-size:15px">${x.t}</div></div><button class="del" onclick="delH(${x.id})">✕</button></div></div>`).join(''):`<p style="text-align:center;color:var(--muted);margin:30px 0">На ${DF.at(hcur).toLowerCase()} домашки нет</p>`;
+}
+function addHw(){const d=Number($('h-day').value),s=$('h-sub').value.trim(),t=$('h-tsk').value.trim();if(!s||!t)return;if(!db.h[d])db.h[d]=new Array();db.h[d].unshift({id:Date.now(),s:s,t:t,d:false});hcur=d;sv();cls('hmod');rHDays();rHw();msg('ДЗ добавлено!')}
+const tog=id=>{const x=(db.h[hcur]||new Array()).find(i=>i.id===id);if(x)x.d=!x.d;sv();rHDays();rHw()};
+const delH=id=>{db.h[hcur]=(db.h[hcur]||new Array()).filter(i=>i.id!==id);sv();rHDays();rHw()};
+const sec=t=>{const p=t.split(':');return Number(p.at(0))*3600+Number(p.at(1))*60};
+const fmt=s=>new Array(Math.floor(s/3600),Math.floor((s%3600)/60),s%60).map(n=>String(n).padStart(2,'0')).join(':');
+function tick(){
+const w=new Date(),m=db.mode,dd=(db.d[m]||{})[w.getDay()]||{},bb=db.b[m]||dB,a=bb.map((x,i)=>dd[i]?{n:dd[i].n,s:x.s,e:x.e}:0).filter(Boolean);
+if(!a.length){$('st').textContent='Сегодня выходной';$('cl').textContent='--:--:--';$('sb').textContent=`Режим: ${m==='school'?'Школа':'Дистант'} · Уроков нет`;$('pf').style.width='0%';return}
+const n=w.getHours()*3600+w.getMinutes()*60+w.getSeconds();
+for(let i=0;i<a.length;i++){
+const l=a.at(i),s=sec(l.s),e=sec(l.e);
+if(n<s){const prev=i>0?sec(a.at(i-1).e):s-1200;$('st').textContent='До начала урока';$('cl').textContent=fmt(s-n);$('sb').textContent=`Следующий: ${l.n} (${l.s})`;$('pf').style.width=Math.max(0,Math.min(100,((n-prev)/(s-prev))*100))+'%';return}
+if(n>=s&&n<e){$('st').textContent='Идет урок';$('cl').textContent=fmt(e-n);$('sb').textContent=`До конца: ${l.n}`;$('pf').style.width=((n-s)/(e-s))*100+'%';return}
+}
+$('st').textContent='Уроки закончились';$('cl').textContent='00:00:00';$('sb').textContent='Можно отдыхать!';$('pf').style.width='100%';
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+init();
+</script>
+</body>
+</html>
