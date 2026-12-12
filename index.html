@@ -235,6 +235,10 @@ $('st').textContent='Уроки закончились';$('cl').textContent='00:
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 init();
+  if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+
 </script>
 </body>
 </html>
