@@ -1,4 +1,4 @@
-const CACHE = 'diary-offline-v1';
+const CACHE = 'diary-offline-v2';
 const ASSETS = ['./', './index.html'];
 
 self.addEventListener('install', e => {
